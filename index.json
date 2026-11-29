@@ -6,5 +6,9 @@
  {"id": "nuit-polaire", "name": "Nuit polaire", "wall": "hills", "colors": ["#070B1E", "#1B2B5C", "#3F5FA8", "#7FA3D9", "#D6E6FF"],
   "accent": "#8FC7FF", "accent2": "#E8F3FF", "accent3": "#7C6BFF", "panel": "#081026", "opacity": 62, "radius": 24, "titles": 0, "motion": 1, "hello": false},
  {"id": "menthe", "name": "Menthe", "wall": "stripes", "colors": ["#0E3B36", "#1E6F5C", "#37A987", "#A7E8BD", "#F4F9E9"],
-  "accent": "#7FE7B5", "accent2": "#F4F9E9", "accent3": "#37A987", "panel": "#08251F", "opacity": 70, "radius": 32, "titles": 1, "motion": 1, "hello": true}
+  "accent": "#7FE7B5", "accent2": "#F4F9E9", "accent3": "#37A987", "panel": "#08251F", "opacity": 70, "radius": 32, "titles": 1, "motion": 1, "hello": true},
+ {"id": "noel", "name": "Noël", "wall": "hills", "colors": ["#0A1F16", "#14532D", "#B3261E", "#E8B04A", "#F8F4EA"],
+  "accent": "#E0324B", "accent2": "#F2C14E", "accent3": "#3FA66B", "panel": "#0A1A12", "opacity": 66, "radius": 20, "titles": 1, "motion": 1, "hello": true},
+ {"id": "nouvel-an-2027", "name": "Nouvel an 2027", "wall": "waves", "colors": ["#05060F", "#141A3C", "#3B2A78", "#C9A227", "#FFF4D6"],
+  "accent": "#F5C542", "accent2": "#FFF4D6", "accent3": "#B07CFF", "panel": "#070918", "opacity": 64, "radius": 14, "titles": 2, "motion": 2, "hello": true}
 ]}
