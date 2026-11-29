@@ -131,7 +131,7 @@ def santa(d, x, y, s, col):
     d.line([(x - 8 * s, y - 18 * s), (x - 22 * s, y - 16 * s)], fill=col, width=int(3 * s))
 
 
-def noel(path):
+def noel(path, animated=True):
     w, h = W * S, H * S
     rnd = random.Random(2512)
     img = vgrad((w, h), [(0, (8, 14, 38)), (0.55, (22, 40, 86)), (0.8, (58, 72, 120)), (1, (90, 100, 140))]).convert("RGBA")
@@ -148,6 +148,13 @@ def noel(path):
         d.ellipse([mx + cx * S - cr * S, my + cy * S - cr * S, mx + cx * S + cr * S, my + cy * S + cr * S], fill=(238, 228, 200))
 
     sil = (14, 18, 40)
+    if animated:
+        return _noel_ground(img, rnd, w, h, path, snow=False)
+    _noel_santa(img, d, rnd, mx, my, sil)
+    _noel_ground(img, rnd, w, h, path, snow=True)
+
+
+def _noel_santa(img, d, rnd, mx, my, sil):
     sx, sy, sc = mx + 60 * S, my + 30 * S, 1.25 * S
     santa(d, sx, sy, sc, sil)
     rein = []
@@ -170,6 +177,9 @@ def noel(path):
         ty = sy - 8 * S + math.sin(t * 6) * 18 * S + t * 60 * S + rnd.uniform(-10, 10) * S
         sparkle(d, tx, ty, rnd.uniform(2, 7) * S * (1 - t * 0.6), (255, 226, 140), int(230 * (1 - t)))
 
+
+def _noel_ground(img, rnd, w, h, path, snow):
+    d = ImageDraw.Draw(img, "RGBA")
     # snowy hills
     for i, (base, amp, col) in enumerate([(0.72, 40, (150, 170, 210)), (0.8, 30, (190, 205, 235)), (0.88, 24, (228, 236, 250))]):
         pts = [(0, h)]
@@ -197,10 +207,8 @@ def noel(path):
                 yb = h * base + math.sin(x / (380 * S) + ph) * amp * S + 14 * S
                 tree(d, x, yb, rnd.uniform(90, 150) * S, (16, 70, 50), (240, 246, 255))
 
-    # window glow
-    img = img
-    # falling snow: three depths (blurred far, crisp near)
-    for depth, n, rmin, rmax, blur, a in ((0, 700, 1.0, 2.0, 0, 170), (1, 260, 2.2, 3.6, 1, 210), (2, 70, 4.5, 8.0, 3, 230)):
+    # falling snow (only for the static version: the app animates it otherwise)
+    for depth, n, rmin, rmax, blur, a in (((0, 700, 1.0, 2.0, 0, 170), (1, 260, 2.2, 3.6, 1, 210), (2, 70, 4.5, 8.0, 3, 230)) if snow else ()):
         layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         ld = ImageDraw.Draw(layer)
         for _ in range(n):
@@ -242,7 +250,7 @@ def firework(img, rnd, x, y, r, cols):
     glow(img, (x, y), r * 0.35, cols[0], 90, r * 0.25)
 
 
-def nouvel_an(path):
+def nouvel_an(path, animated=True):
     w, h = W * S, H * S
     rnd = random.Random(2027)
     img = vgrad((w, h), [(0, (5, 6, 18)), (0.6, (22, 18, 58)), (0.85, (60, 34, 96)), (1, (110, 60, 110))]).convert("RGBA")
@@ -254,17 +262,20 @@ def nouvel_an(path):
     cyan = [(90, 220, 255), (170, 240, 255), (60, 170, 255)]
     violet = [(180, 120, 255), (220, 190, 255), (140, 90, 255)]
     silver = [(240, 240, 255), (200, 210, 240), (255, 255, 255)]
-    for (x, y, r, c) in ((330, 150, 170, gold), (1660, 170, 190, pink), (640, 470, 140, cyan),
-                         (1290, 420, 160, violet), (130, 560, 110, silver), (1820, 560, 120, gold),
-                         (980, 640, 100, pink), (1500, 760, 90, cyan)):
-        firework(img, rnd, x * S, y * S, r * S, c)
+    if not animated:  # the app launches real fireworks otherwise
+        for (x, y, r, c) in ((330, 150, 170, gold), (1660, 170, 190, pink), (640, 470, 140, cyan),
+                             (1290, 420, 160, violet), (130, 560, 110, silver), (1820, 560, 120, gold),
+                             (980, 640, 100, pink), (1500, 760, 90, cyan)):
+            firework(img, rnd, x * S, y * S, r * S, c)
+        d = ImageDraw.Draw(img, "RGBA")
+        # rising rocket trails
+        for x0 in (640, 1290, 980):
+            for k in range(40):
+                t = k / 40
+                d.ellipse([x0 * S - 2 * S, (1000 - t * 300) * S, x0 * S + 2 * S, (1000 - t * 300) * S + 4 * S],
+                          fill=(255, 220, 150, int(200 * t)))
+
     d = ImageDraw.Draw(img, "RGBA")
-    # rising rocket trails
-    for x0 in (640, 1290, 980):
-        for k in range(40):
-            t = k / 40
-            d.ellipse([x0 * S - 2 * S, (1000 - t * 300) * S, x0 * S + 2 * S, (1000 - t * 300) * S + 4 * S],
-                      fill=(255, 220, 150, int(200 * t)))
 
     # skyline
     base = h * 0.93
@@ -312,7 +323,7 @@ def nouvel_an(path):
             sparkle(d, px, py, rnd.uniform(3, 8) * S, (255, 255, 245), 230)
 
     # glitter / paillettes and confetti everywhere
-    for _ in range(900):
+    for _ in range(300 if animated else 900):
         x, y = rnd.uniform(0, w), rnd.uniform(0, h)
         col = rnd.choice([(255, 215, 110), (255, 240, 190), (240, 240, 255), (255, 150, 200), (160, 220, 255)])
         if rnd.random() < 0.12:
@@ -329,5 +340,6 @@ def nouvel_an(path):
 
 
 if __name__ == "__main__":
+    # Animated themes (app build 1.2-fx and later): the snow, Santa and fireworks are drawn live.
     noel(f"{OUT}/noel.jpg")
     nouvel_an(f"{OUT}/nouvel-an-2027.jpg")
